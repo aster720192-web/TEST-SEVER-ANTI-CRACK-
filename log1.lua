@@ -113,7 +113,7 @@ end
 win_menu = loadlayout(floating)
 win_icon = loadlayout(icon)
 
-1000, function()
+task(1000, function()
   if announcement_title then
     syncAnnouncement()
     import "android.view.animation.AlphaAnimation"
