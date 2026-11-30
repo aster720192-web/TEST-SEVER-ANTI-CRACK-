@@ -136,53 +136,6 @@ function isRootAvailable()
   return false
 end
 
-if start then
-  start.onClick = function()
-    -- Add the menu view
-    pcall(function() wm.addView(win_icon, p_icon) end)
-    isMenuOpen = false
-    if setLiveUIState then setLiveUIState("running") end
-    if showToast then showToast("Started") end
-
-    -- Launch CODM
-    local pm = activity.getPackageManager()
-    local intent = pm.getLaunchIntentForPackage("com.garena.game.codm")
-
-    if intent then
-      activity.startActivity(intent)
-      if idkcstmToast then idkcstmToast("Launching CODM...") end
-
-      -- Run CODM detector after 3 seconds
-      task(3000, function()
-        if startCODMDetector then startCODMDetector() end
-      end)
-    else
-      if idkcstmToast then idkcstmToast("CODM not installed") end
-      if setLiveUIState then setLiveUIState("ready") end
-    end
-  end
-end
-
-if stop then
-  stop.onClick = function()
-    if setLiveUIState then setLiveUIState("stopped") end
-    pcall(function() wm.removeView(win_menu) end)
-    pcall(function() wm.removeView(win_icon) end)
-    isMenuOpen = false
-    os.exit()
-  end
-end
-
-if killgame then
-  killgame.onClick = function()
-    if setLiveUIState then setLiveUIState("stopped") end
-    pcall(function() wm.removeView(win_menu) end)
-    pcall(function() wm.removeView(win_icon) end)
-    isMenuOpen = false
-    os.exit()
-  end
-end
-
 HexPatches = {}
 local targetPkg = "com.garena.game.codm"
 
@@ -1238,6 +1191,53 @@ ipad_seekbar.setOnSeekBarChangeListener{
 
   end
 }
+
+if start then
+  start.onClick = function()
+    -- Add the menu view
+    pcall(function() wm.addView(win_icon, p_icon) end)
+    isMenuOpen = false
+    if setLiveUIState then setLiveUIState("running") end
+    if showToast then showToast("Started") end
+
+    -- Launch CODM
+    local pm = activity.getPackageManager()
+    local intent = pm.getLaunchIntentForPackage("com.garena.game.codm")
+
+    if intent then
+      activity.startActivity(intent)
+      if idkcstmToast then idkcstmToast("Launching CODM...") end
+
+      -- Run CODM detector after 3 seconds
+      task(3000, function()
+        if startCODMDetector then startCODMDetector() end
+      end)
+    else
+      if idkcstmToast then idkcstmToast("CODM not installed") end
+      if setLiveUIState then setLiveUIState("ready") end
+    end
+  end
+end
+
+if stop then
+  stop.onClick = function()
+    if setLiveUIState then setLiveUIState("stopped") end
+    pcall(function() wm.removeView(win_menu) end)
+    pcall(function() wm.removeView(win_icon) end)
+    isMenuOpen = false
+    os.exit()
+  end
+end
+
+if killgame then
+  killgame.onClick = function()
+    if setLiveUIState then setLiveUIState("stopped") end
+    pcall(function() wm.removeView(win_menu) end)
+    pcall(function() wm.removeView(win_icon) end)
+    isMenuOpen = false
+    os.exit()
+  end
+end
 
 -- =========================================================
 -- CONFIG BUTTON CLICK ANIMATION
