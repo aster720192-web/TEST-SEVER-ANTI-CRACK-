@@ -85,7 +85,6 @@ import "java.util.Locale"
 import "layout"
 import "floating"
 import "icon"
-import "watermarkz"
 
 import "android.widget.Toast"
 import "android.view.WindowManager"
