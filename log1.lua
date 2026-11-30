@@ -145,12 +145,10 @@ function syncFloatingIconControl(callback)
     local customMsg = nil
 
     local raw = readRawUrlText(FLOATING_ICON_CTRL_URL)
+    activity.runOnUiThread(function()
+      showCustomToast("CTRL RAW: " .. tostring(raw), 0xFF141A24, 0xFF00FFEE)
+    end)
 
-      local raw = readRawUrlText(FLOATING_ICON_CTRL_URL)
-activity.runOnUiThread(function()
-  showCustomToast("RAW: " .. tostring(raw), 0xFF141A24, 0xFF00FFEE)
-end)
-      
     if raw and raw ~= "" then
       local cleanedText = raw:gsub("<[^>]->", ""):gsub("\r", "")
       local firstLine = cleanedText:match("^%s*([^\n]+)") or cleanedText
@@ -159,7 +157,7 @@ end)
       if leftPart then
         state = leftPart:gsub("%s+", ""):upper()
         customMsg = rightPart:match("^%s*(.-)%s*$")
-      elsey
+      else
         state = firstLine:gsub("%s+", ""):upper()
       end
     end
