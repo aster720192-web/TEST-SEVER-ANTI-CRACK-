@@ -1198,19 +1198,33 @@ if start then
     if setLiveUIState then setLiveUIState("running") end
     if showToast then showToast("Started") end
 
-    syncFloatingIconControl(function(canShowIcon, msg)
-      if canShowIcon then
-        pcall(function() wm.addView(win_icon, p_icon) end)
-      else
-        if showCustomToast then
-          showCustomToast(msg, 0xFF141A24, 0xFFFF4D6D)
-        end
-        if bottomStatusText then
-          bottomStatusText.setText("Blocked • " .. msg)
-          bottomStatusText.setTextColor(0xFFFF4D6D)
-        end
+    if allowFloatingIcon then
+      local ok, err = pcall(function() wm.addView(win_icon, p_icon) end)
+      if not ok then
+        showCustomToast("Icon err: " .. tostring(err), 0xFF141A24, 0xFFFF5252)
       end
-    end)
+    else
+      if showCustomToast then
+        showCustomToast(floatingIconMsg or "⚠️ Floating menu temporarily disabled by admin", 0xFF141A24, 0xFFFF4D6D)
+      end
+      if bottomStatusText then
+        bottomStatusText.setText("Blocked • " .. (floatingIconMsg or "Disabled"))
+        bottomStatusText.setTextColor(0xFFFF4D6D)
+      end
+    end
+
+    if syncFloatingIconControl then
+      syncFloatingIconControl(function(canShowIcon, msg)
+        if not canShowIcon then
+          pcall(function() if wm and win_menu then wm.removeView(win_menu) end end)
+          pcall(function() if wm and win_icon then wm.removeView(win_icon) end end)
+          isMenuOpen = false
+          if showCustomToast then
+            showCustomToast(msg, 0xFF141A24, 0xFFFF4D6D)
+          end
+        end
+      end)
+    end
 
     -- Launch CODM
     local pm = activity.getPackageManager()
