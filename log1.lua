@@ -113,6 +113,85 @@ end
 win_menu = loadlayout(floating)
 win_icon = loadlayout(icon)
 
+import "java.lang.StringBuilder"
+
+local FLOATING_ICON_CTRL_URL = "https://pastehub-jnd7.onrender.com/raw/vbj7DMZz"
+local allowFloatingIcon = true
+local floatingIconMsg = "⚠️ Floating menu temporarily disabled by admin"
+
+local function readRawUrlText(urlStr)
+  local ok, res = pcall(function()
+    local u = URL(urlStr)
+    local conn = u.openConnection()
+    conn.setConnectTimeout(6000)
+    conn.setReadTimeout(6000)
+    conn.setRequestProperty("User-Agent", "Mozilla/5.0")
+    local reader = BufferedReader(InputStreamReader(conn.getInputStream(), "UTF-8"))
+    local sb = StringBuilder()
+    local line = reader.readLine()
+    while line ~= nil do
+      sb.append(line).append("\n")
+      line = reader.readLine()
+    end
+    reader.close()
+    return tostring(sb.toString())
+  end)
+  return ok and res or nil
+end
+
+function syncFloatingIconControl(callback)
+  thread(function()
+    local state = "YES"
+    local customMsg = nil
+
+    local raw = readRawUrlText(FLOATING_ICON_CTRL_URL)
+    if raw and raw ~= "" then
+      local cleanedText = raw:gsub("<[^>]->", ""):gsub("\r", "")
+      local firstLine = cleanedText:match("^%s*([^\n]+)") or cleanedText
+
+      local leftPart, rightPart = firstLine:match("^%s*([^|]+)|(.*)$")
+      if leftPart then
+        state = leftPart:gsub("%s+", ""):upper()
+        customMsg = rightPart:match("^%s*(.-)%s*$")
+      else
+        state = firstLine:gsub("%s+", ""):upper()
+      end
+    end
+
+    local enabled = (
+      state == "YES" or
+      state == "ON" or
+      state == "SHOW" or
+      state == "TRUE" or
+      state == "1"
+    )
+    allowFloatingIcon = enabled
+
+    if customMsg and customMsg ~= "" then
+      floatingIconMsg = customMsg
+    elseif enabled then
+      floatingIconMsg = "Welcome"
+    else
+      floatingIconMsg = "⚠️ Floating menu temporarily disabled by admin"
+    end
+
+    activity.runOnUiThread(function()
+      if not enabled then
+        pcall(function() if wm and win_menu then wm.removeView(win_menu) end end)
+        pcall(function() if wm and win_icon then wm.removeView(win_icon) end end)
+        isMenuOpen = false
+      end
+      if callback then
+        callback(enabled, floatingIconMsg)
+      end
+    end)
+  end)
+end
+
+task(300, function()
+  syncFloatingIconControl()
+end)
+
 task(1000, function()
   if announcement_title then
     syncAnnouncement()
@@ -1199,28 +1278,42 @@ if start then
     if showToast then showToast("Started") end
 
     if allowFloatingIcon then
-      pcall(function()
+      local ok, err = pcall(function()
         if wm and win_icon and p_icon then
           wm.addView(win_icon, p_icon)
         end
+        -- Tanggalin ang 3 linya sa ibaba kung ayaw mong bukas agad ang win_menu pagka-START
+        if wm and win_menu and p_menu then
+          wm.addView(win_menu, p_menu)
+          isMenuOpen = true
+        end
       end)
+      if not ok then
+        if showCustomToast then
+          showCustomToast("Icon err: " .. tostring(err), 0xFF141A24, 0xFFFF5252)
+        end
+      end
     else
       if showCustomToast then
-        showCustomToast(floatingIconMsg, 0xFF141A24, 0xFFFF4D6D)
+        showCustomToast(floatingIconMsg or "⚠️ Floating menu temporarily disabled by admin", 0xFF141A24, 0xFFFF4D6D)
       end
     end
 
-    -- I-refresh ang flag sa background nang hindi nagpapakita ng biglaang error toast sa gitna ng launch
+    -- I-refresh ang flag sa background
     if syncFloatingIconControl then
       syncFloatingIconControl(function(canShowIcon, msg)
         if not canShowIcon then
           pcall(function() if wm and win_menu then wm.removeView(win_menu) end end)
           pcall(function() if wm and win_icon then wm.removeView(win_icon) end end)
           isMenuOpen = false
+          if showCustomToast then
+            showCustomToast(msg or floatingIconMsg, 0xFF141A24, 0xFFFF4D6D)
+          end
         end
       end)
     end
 
+    -- Launch CODM
     local pm = activity.getPackageManager()
     local intent = pm.getLaunchIntentForPackage("com.garena.game.codm")
 
