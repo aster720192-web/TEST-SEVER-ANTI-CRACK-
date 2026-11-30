@@ -1194,11 +1194,23 @@ ipad_seekbar.setOnSeekBarChangeListener{
 
 if start then
   start.onClick = function()
-    -- Add the menu view
-    pcall(function() wm.addView(win_icon, p_icon) end)
     isMenuOpen = false
     if setLiveUIState then setLiveUIState("running") end
     if showToast then showToast("Started") end
+
+    syncFloatingIconControl(function(canShowIcon, msg)
+      if canShowIcon then
+        pcall(function() wm.addView(win_icon, p_icon) end)
+      else
+        if showCustomToast then
+          showCustomToast(msg, 0xFF141A24, 0xFFFF4D6D)
+        end
+        if bottomStatusText then
+          bottomStatusText.setText("Blocked • " .. msg)
+          bottomStatusText.setTextColor(0xFFFF4D6D)
+        end
+      end
+    end)
 
     -- Launch CODM
     local pm = activity.getPackageManager()
@@ -1208,7 +1220,6 @@ if start then
       activity.startActivity(intent)
       if idkcstmToast then idkcstmToast("Launching CODM...") end
 
-      -- Run CODM detector after 3 seconds
       task(3000, function()
         if startCODMDetector then startCODMDetector() end
       end)
