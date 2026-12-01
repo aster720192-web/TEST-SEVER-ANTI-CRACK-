@@ -115,7 +115,9 @@ win_icon = loadlayout(icon)
 if applyIconVisibilityState then
   applyIconVisibilityState()
 end
-
+if syncIconControlFromPastehub then
+  syncIconControlFromPastehub()
+end
 
 task(1000, function()
   if announcement_title then
@@ -2165,28 +2167,7 @@ end
 
 _G.allowFloatingIcon = true -- default: SHOW (normal)
 
-local function applyIconVisibilityState()
-  activity.runOnUiThread(function()
-    pcall(function()
-      if win_icon then
-        if _G.allowFloatingIcon then
-          win_icon.setVisibility(View.VISIBLE)
-        else
-          win_icon.setVisibility(View.GONE)
-        end
-      end
-      if iconf then
-        if _G.allowFloatingIcon then
-          iconf.setVisibility(View.VISIBLE)
-        else
-          iconf.setVisibility(View.GONE)
-        end
-      end
-    end)
-  end)
-end
-
-local function syncIconControlFromPastehub()
+function syncIconControlFromPastehub()
   thread(function()
     local raw = fetch("https://pastehub-jnd7.onrender.com/raw/vbj7DMZz")
     local allow = true
@@ -2205,7 +2186,6 @@ local function syncIconControlFromPastehub()
   end)
 end
 
--- I-sync pagkabukas / pagka-load ng script at i-enforce nang ilang beses para sigurado
 task(300, function()
   syncIconControlFromPastehub()
 end)
@@ -2213,5 +2193,3 @@ end)
 task(2000, function()
   applyIconVisibilityState()
 end)
-
-applyIconVisibilityState()
