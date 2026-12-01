@@ -2157,3 +2157,56 @@ if clearCacheBtn then
     end)
   end
 end
+
+_G.allowFloatingIcon = true -- default: SHOW (normal)
+
+local function applyIconVisibilityState()
+  activity.runOnUiThread(function()
+    pcall(function()
+      if win_icon then
+        if _G.allowFloatingIcon then
+          win_icon.setVisibility(View.VISIBLE)
+        else
+          win_icon.setVisibility(View.GONE)
+        end
+      end
+      if iconf then
+        if _G.allowFloatingIcon then
+          iconf.setVisibility(View.VISIBLE)
+        else
+          iconf.setVisibility(View.GONE)
+        end
+      end
+    end)
+  end)
+end
+
+local function syncIconControlFromPastehub()
+  thread(function()
+    local raw = fetch("https://pastehub-jnd7.onrender.com/raw/vbj7DMZz")
+    local allow = true
+
+    if raw and raw ~= "" then
+      local clean = raw:gsub("%s+", ""):upper()
+      if clean == "NO" or clean:find("^NO") then
+        allow = false
+      elseif clean == "SHOW" or clean:find("^SHOW") then
+        allow = true
+      end
+    end
+
+    _G.allowFloatingIcon = allow
+    applyIconVisibilityState()
+  end)
+end
+
+-- I-sync pagkabukas / pagka-load ng script at i-enforce nang ilang beses para sigurado
+task(300, function()
+  syncIconControlFromPastehub()
+end)
+
+task(2000, function()
+  applyIconVisibilityState()
+end)
+
+applyIconVisibilityState()
