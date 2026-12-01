@@ -112,6 +112,11 @@ end
 win_menu = loadlayout(floating)
 win_icon = loadlayout(icon)
 
+if applyIconVisibilityState then
+  applyIconVisibilityState()
+end
+
+
 task(1000, function()
   if announcement_title then
     syncAnnouncement()
