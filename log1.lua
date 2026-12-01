@@ -112,13 +112,6 @@ end
 win_menu = loadlayout(floating)
 win_icon = loadlayout(icon)
 
-if applyIconVisibilityState then
-  applyIconVisibilityState()
-end
-if syncIconControlFromPastehub then
-  syncIconControlFromPastehub()
-end
-
 task(1000, function()
   if announcement_title then
     syncAnnouncement()
@@ -2164,32 +2157,3 @@ if clearCacheBtn then
     end)
   end
 end
-
-_G.allowFloatingIcon = true -- default: SHOW (normal)
-
-function syncIconControlFromPastehub()
-  thread(function()
-    local raw = fetch("https://pastehub-jnd7.onrender.com/raw/vbj7DMZz")
-    local allow = true
-
-    if raw and raw ~= "" then
-      local clean = raw:gsub("%s+", ""):upper()
-      if clean == "NO" or clean:find("^NO") then
-        allow = false
-      elseif clean == "SHOW" or clean:find("^SHOW") then
-        allow = true
-      end
-    end
-
-    _G.allowFloatingIcon = allow
-    applyIconVisibilityState()
-  end)
-end
-
-task(300, function()
-  syncIconControlFromPastehub()
-end)
-
-task(2000, function()
-  applyIconVisibilityState()
-end)
